@@ -1,4 +1,4 @@
-# HTREAML - a not-served Jellyfin alternative
+# HTREAML - HTML Stream a not-served Jellyfin alternative
 
 <table> <tr> <td align="center" width="80%">
 <img src="https://raw.githubusercontent.com/praxham/htreaml/refs/heads/main/desktop-screenshot.png"/></td>
