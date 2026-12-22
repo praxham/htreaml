@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg clip-path='url(%23clip0_1871_5)'%3E%3Crect width='100' height='100' rx='25' fill='%23140900'/%3E%3Crect x='24.4444' width='51.1111' height='100' fill='%23361900'/%3E%3Crect x='4.44444' y='15.5556' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='4.44444' y='42.2222' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='4.44444' y='70' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='80' y='15.5556' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='80' y='42.2222' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='80' y='70' width='15.5556' height='15.5556' rx='5' fill='white'/%3E%3Crect x='24.4444' y='15.5556' width='51.1111' height='70' fill='%23201811'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_1871_5'%3E%3Crect width='100' height='100' fill='white'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E">
+  <title>HTMLOTT - Stream Local Movies & Series</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #1f1f1f;
+      color: white;
+    }
+
+    h1 {
+      font-weight: 500;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: relative;
+      display: flex;
+    }
+
+    #page-switcher {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      top: 16px;
+    }
+
+    #main-ui {
+      padding: 16px;
+      gap: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+
+    #hovered-media {
+      position: relative;
+      aspect-ratio: 16/5;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    #hovered-media div {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      font-size: 1.4rem;
+      font-weight: 900;
+      background: #000000;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 1) 0%, rgba(255, 255, 255, 0) 100%);
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    #hovered-media h1 {
+      max-width: 50%;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+    }
+
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(max(150px, calc((100% - 80px) / 5)), 100%), 1fr));
+      min-width: 0;
+      gap: 20px;
+    }
+
+    .poster-btn {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background-color: black;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .poster-img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .poster-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .clickable {
+      cursor: pointer;
+    }
+
+    .truncate {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .line-clamp-2 {
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    #page-switcher button {
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 16px 0;
+    }
+
+    #search * {
+      padding: 8px;
+      background-color: hsl(0, 0%, 10%);
+      border-radius: 8px;
+      color: white;
+    }
+
+    #search input {
+      min-width: 250px;
+    }
+
+    #search button {
+      background-color: white;
+      height: 100%;
+      color: black;
+      font-size: 0.87rem;
+      padding: 8px 12px;
+    }
+
+    #background {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(1rem);
+      -webkit-backdrop-filter: blur(1rem);
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #video-player .content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 1000px;
+      width: calc(100vw - 32px);
+      gap: 16px;
+    }
+
+    .clickable:focus-visible,
+    select:focus-visible,
+    video:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+      border-radius: 8px;
+    }
+
+    @media screen and (max-width: 1024px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      #page-switcher {
+        position: static;
+        transform: none;
+        width: 100%;
+        justify-content: center;
+      }
+
+      #search {
+        width: 100%;
+      }
+
+      #search input {
+        min-width: 0;
+        flex: 1;
+      }
+
+      #hovered-media {
+        aspect-ratio: 4/2;
+      }
+
+      #hovered-media div {
+        padding: 12px;
+      }
+
+      #hovered-media h1 {
+        max-width: 100%;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="main-ui" class="col">
+    <header>
+      <div id="page-switcher" class="row" style="gap: 16px">
+        <button id="movies-tab" onclick="
+          history.pushState({}, '', location.pathname);
+          renderFromURL();
+        " class="clickable">
+          Movies
+        </button>
+        <button id="series-tab" onclick="
+          history.pushState({}, '', '?currentTab=series');
+          renderFromURL();
+        " class="clickable" style="opacity: 50%">
+          Series
+        </button>
+
+      </div>
+      <div id="search" class="row" style="gap:8px; margin-left: auto;">
+        <input type="text" placeholder="Search for local movie or series">
+        <button>
+          Search
+        </button>
+      </div>
+    </header>
+
+    <div id="hovered-media">
+      <img src="" alt="" style="
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          filter: blur(1.5rem);
+          transform: scale(1.1);
+        " />
+      <div class="">
+        <img id="hovered-logo" src="" alt="" style="display: none;object-fit: contain;" />
+        <h1 class="line-clamp-2">
+        </h1>
+      </div>
+
+    </div>
+
+    <div id="season-picker" style="display: none; pointer-events: none; align-items: center; gap: 0.8rem;">
+      <label for="season-picker">Season</label>
+      <select name="season" style="padding: 8px; font-size: 1rem;background: #000; color: white; border-radius: 8px;">
+      </select>
+    </div>
+
+    <div id="movies" class="media-grid"></div>
+    <div id="series" class="media-grid"></div>
+    <div id="episodes" class="episode-grid"></div>
+
+    <div id="get-started" class="get-started"
+      style="max-width: 520px; margin: 64px auto; padding: 24px; background: #0f0f0f; border: 1px solid #262626; border-radius: 8px; color: #a3a3a3; font-family: system-ui, -apple-system, sans-serif;">
+      <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600; color: #ffffff;">Get started</h2>
+      <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.5; color: #a3a3a3;">No movies or series found yet.
+      </p>
+      <ol style="margin: 0; padding-left: 20px; color: #d4d4d4; font-size: 14px;">
+        <li style="margin: 8px 0; line-height: 1.5;">Put this file in the same folder as your movies and series.</li>
+        <li style="margin: 8px 0; line-height: 1.5;">
+          Open a terminal in that folder and run
+          <code
+            style="padding: 2px 6px; background: #1a1a1a; border: 1px solid #333333; border-radius: 4px; color: #ffffff; font-family: ui-monospace, monospace; font-size: 13px;">bash update-gallery.sh</code>
+        </li>
+        <li style="margin: 8px 0; line-height: 1.5;">Refresh this page.</li>
+      </ol>
+    </div>
+
+  </main>
+
+  <div id="video-player" style="position: fixed; inset: 0; display: none; pointer-events: none">
+    <div id="background"></div>
+    <div class="col content">
+      <h1 class="line-clamp-2"></h1>
+      <video src="" tabindex="0"></video>
+    </div>
+  </div>
+
+  <template id="poster">
+    <button type="button" class="poster-btn clickable">
+      <img src="" alt="" class="poster-img" />
+    </button>
+  </template>
+
+  <template id="episode">
+    <button id="episode-card" type="button" class="col clickable" style="
+        aspect-ratio: 4/3;
+        background-color: hsl(0, 0%, 5%);
+        border-radius: 8px;
+        padding: 16px;
+        color: inherit;
+        text-align: left;
+      ">
+      <h2 style="margin-top: auto"></h2>
+    </button>
+  </template>
+
+  <script>
+    const MOVIES = [];
+
+    const SERIES = [];
+
+    const mainUI = document.getElementById('main-ui')
+    const moviesGrid = document.getElementById("movies");
+    const seriesGrid = document.getElementById("series");
+    const episodesGrid = document.getElementById("episodes");
+    const posterTemplate = document.getElementById("poster");
+    const episodeTemplate = document.getElementById("episode");
+    const hoveredMedia = document.getElementById("hovered-media");
+    const hoveredImg = hoveredMedia.querySelector("img");
+    const hoveredTitle = hoveredMedia.querySelector("h1");
+    const videoPlayer = document.getElementById("video-player");
+    const videoPlayerBackground = videoPlayer.querySelector("#background");
+    const videoFileName = videoPlayer.querySelector("h1");
+    const video = videoPlayer.querySelector("video");
+    video.controls = true;
+    const moviesTabButton = document.getElementById("movies-tab");
+    const seriesTabButton = document.getElementById("series-tab");
+    const seasonPicker = document.getElementById('season-picker');
+    const search = document.getElementById('search')
+    const searchInput = search.querySelector('input');
+    const searchSubmit = search.querySelector('button');
+    const hoveredLogo = document.getElementById("hovered-logo");
+    const getStarted = document.getElementById('get-started');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && videoPlayer.style.display !== 'none') {
+        closePlayer();
+      }
+    });
+
+    function handleSearch() {
+      const url = new URL(window.location.href);
+      const query = searchInput.value.trim();
+
+      if (query) {
+        url.searchParams.set('search', query);
+      } else {
+        url.searchParams.delete('search');
+      }
+
+      url.searchParams.delete('selectedSeries');
+      url.searchParams.delete('season');
+
+      window.history.pushState({}, '', url);
+      renderFromURL();
+    }
+
+    searchSubmit.addEventListener('click', handleSearch);
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    });
+
+    function renderFromURL() {
+      const url = new URL(window.location.href);
+      const params = new URLSearchParams(window.location.search);
+      let currentTab = params.get("currentTab");
+      const searchTermFromUrl = params.get('search')?.toLowerCase() || ''
+
+      moviesGrid.innerHTML = "";
+      seriesGrid.innerHTML = "";
+      episodesGrid.innerHTML = "";
+
+
+      let searchTermFromInput = ''
+
+      searchInput.onchange = (e) => {
+        searchTermFromInput = e.target.value;
+      }
+
+      searchSubmit.addEventListener('click', () => {
+        params.set('search', searchTermFromInput)
+      })
+
+      const filteredMovies = !searchTermFromUrl
+        ? MOVIES
+        : MOVIES.filter((movie) => movie.path.toLowerCase().includes(searchTermFromUrl));
+
+      const filteredSeries = !searchTermFromUrl
+        ? SERIES
+        : SERIES.filter((series) => series.path.toLowerCase().includes(searchTermFromUrl));
+
+      const hasMedia = filteredMovies.length > 0 || filteredSeries.length > 0;
+
+      getStarted.style.display = hasMedia ? 'none' : '';
+      getStarted.style.pointerEvents = hasMedia ? 'none' : 'auto';
+      hoveredMedia.style.display = hasMedia ? '' : 'none';
+      search.style.display = hasMedia ? '' : 'none';
+
+      if (searchTermFromUrl) {
+        if (filteredMovies.length === 0 && filteredSeries.length > 0 && currentTab !== "series") {
+          currentTab = "series";
+          url.searchParams.set("currentTab", "series");
+          window.history.replaceState({}, "", url);
+        } else if (filteredSeries.length === 0 && filteredMovies.length > 0 && currentTab === "series") {
+          currentTab = null;
+          clearUrlForMoviesRedirection(url);
+        }
+      }
+
+      if (currentTab === "series") {
+        url.searchParams.set("currentTab", "series");
+        window.history.replaceState({}, "", url);
+        const selectedSeriesParam = params.get("selectedSeries");
+
+        moviesGrid.style.display = "none";
+        seriesGrid.style.display = "grid";
+        seriesTabButton.style.opacity = "100%";
+        moviesTabButton.style.opacity = "50%";
+
+        if (selectedSeriesParam) {
+          showEpisodes(selectedSeriesParam);
+        } else {
+          seriesGrid.style.display = "grid";
+          episodesGrid.style.display = "none";
+          seasonPicker.style.display = 'none';
+          seasonPicker.style.pointerEvents = 'none';
+
+          const seriesFragment = document.createDocumentFragment();
+
+          if (filteredSeries.length > 0) {
+            setInitialHoveredImage(filteredSeries);
+          }
+
+          filteredSeries.forEach((series) => {
+            const clone = posterTemplate.content.cloneNode(true);
+            const button = clone.querySelector('button');
+            const img = clone.querySelector("img");
+
+            img.src = series.poster_image_file_url;
+            img.alt = series.path.slice(0, 19);
+            button.dataset.fullTitle = series.path;
+
+            button.addEventListener("click", () => {
+              params.set("currentTab", "series");
+              params.set("selectedSeries", series.path);
+              window.history.pushState({}, "", `?${params.toString()}`);
+              seriesGrid.style.display = "none";
+              showEpisodes(series.path);
+            });
+
+            seriesFragment.appendChild(clone);
+          });
+
+          seriesGrid.appendChild(seriesFragment);
+          updateHoveredImage(seriesGrid);
+        }
+      } else {
+        clearUrlForMoviesRedirection(url)
+
+        const moviesFragment = document.createDocumentFragment();
+
+        moviesGrid.style.display = "grid";
+        episodesGrid.style.display = "none";
+        seriesGrid.style.display = "none";
+        moviesTabButton.style.opacity = "100%";
+        seriesTabButton.style.opacity = "50%";
+
+        if (filteredMovies.length > 0) {
+          setInitialHoveredImage(filteredMovies);
+        }
+
+        filteredMovies.forEach((movie) => {
+          const clone = posterTemplate.content.cloneNode(true);
+          const button = clone.querySelector('button');
+          const img = clone.querySelector("img");
+
+          img.src = movie.poster_image_file_url;
+          img.alt = movie.path.slice(0, 19);
+          button.dataset.fullTitle = movie.path;
+
+          button.addEventListener("click", () => {
+            openPlayer(movie.path, movie.path)
+          });
+
+          moviesFragment.appendChild(clone);
+        });
+
+        moviesGrid.appendChild(moviesFragment);
+        updateHoveredImage(moviesGrid);
+      }
+    }
+
+    videoPlayerBackground.addEventListener("click", closePlayer);
+
+    function clearUrlForMoviesRedirection(url) {
+      url.searchParams.delete("currentTab");
+      url.searchParams.delete("selectedSeries");
+      url.searchParams.delete("season");
+      window.history.replaceState({}, "", url);
+    }
+
+    function openPlayer(title, videoSrc) {
+      videoFileName.textContent = title;
+      video.src = videoSrc.split('/').map(encodeURIComponent).join('/');
+      videoPlayer.style.display = "block";
+      videoPlayer.style.pointerEvents = "auto";
+      mainUI.inert = true;
+      video.focus();
+      video.play().catch((err) => {
+        console.warn("Autoplay was prevented:", err);
+      });
+    }
+
+    function closePlayer() {
+      if (videoPlayer.style.display === "none") return;
+      video.pause();
+      video.src = "";
+      videoPlayer.style.display = "none";
+      videoPlayer.style.pointerEvents = "none";
+      mainUI.inert = false;
+    }
+
+    function setInitialHoveredImage(itemsArray) {
+      hoveredImg.src = itemsArray[0].poster_image_file_url;
+      hoveredImg.alt = itemsArray[0].path;
+      hoveredTitle.textContent = itemsArray[0].path;
+    }
+
+    function updateHoveredImage(gridElementId) {
+      gridElementId.addEventListener("mouseover", (e) => {
+        const button = e.target.closest(".poster-btn");
+        if (!button) return;
+        const img = button.querySelector("img");
+        if (!img) return;
+
+        const fullTitle = button.dataset.fullTitle || img.alt;
+
+        hoveredImg.src = img.src;
+        hoveredImg.alt = img.alt;
+        hoveredTitle.textContent = fullTitle;
+      });
+    }
+
+    function extractSeasonEpisode(filePath) {
+      const fileName = filePath.split(/[/\\]/).pop() || "";
+
+      const match = fileName.match(/\b(S\d+(?:E\d+)?|E\d+)\b/i);
+
+      return match ? match[0].toUpperCase() : null;
+    }
+
+    function showEpisodes(selectedSeriesParam) {
+      seriesGrid.style.display = "none";
+      episodesGrid.style.display = "grid";
+      seasonPicker.style.display = 'flex';
+      seasonPicker.style.pointerEvents = 'auto'
+
+      const selectedSeries = SERIES.find(
+        (series) => series.path === selectedSeriesParam,
+      );
+
+      const getSeasonFromPath = (path) => {
+        const filename = path.split('/').pop();
+        const match = filename.match(/S\d{2}/i);
+        return match ? match[0].toUpperCase() : null;
+      };
+
+      const seasons = selectedSeries.episode_paths
+        .map((path) => getSeasonFromPath(path))
+        .filter(Boolean);
+      const uniqueSeasonsWithAll = ['all', ...new Set(seasons)];
+
+      const seasonPickerSelect = seasonPicker.querySelector('select')
+
+      seasonPicker.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (typeof seasonPickerSelect.showPicker === 'function') {
+            seasonPickerSelect.showPicker();
+          } else {
+            seasonPickerSelect.click();
+          }
+        }
+      });
+
+      seasonPickerSelect.innerHTML = uniqueSeasonsWithAll
+        .map((season) => `<option value="${season}">${season}</option>`)
+        .join('');
+
+      const params = new URLSearchParams(window.location.search);
+      const seasonFromUrl = params.get('season');
+
+      if (seasonFromUrl && uniqueSeasonsWithAll.includes(seasonFromUrl)) {
+        seasonPickerSelect.value = seasonFromUrl;
+      }
+
+      seasonPickerSelect.onchange = (e) => {
+        const selectedSeason = e.target.value;
+        const url = new URL(window.location);
+
+        if (selectedSeason === "all") {
+          url.searchParams.delete("season");
+        } else {
+          url.searchParams.set("season", selectedSeason);
+        }
+
+        window.history.replaceState({}, "", url);
+
+        episodesGrid.innerHTML = "";
+        showEpisodes(selectedSeriesParam);
+      };
+
+      if (!selectedSeries) return;
+
+      hoveredImg.src = selectedSeries.poster_image_file_url;
+      hoveredImg.alt = selectedSeries.path;
+      hoveredTitle.textContent = selectedSeries.path;
+
+      const episodesFragment = document.createDocumentFragment();
+
+      const filteredEpisodes = (!seasonFromUrl || seasonFromUrl === 'all') ? selectedSeries.episode_paths : selectedSeries.episode_paths.filter((episode) => getSeasonFromPath(episode) === seasonFromUrl);
+
+      filteredEpisodes?.forEach((episode) => {
+        const clone = episodeTemplate.content.cloneNode(true);
+        const h2 = clone.querySelector("h2");
+        const episodeCard = clone.querySelector("#episode-card");
+
+        h2.textContent = extractSeasonEpisode(episode) || episode.split('/').pop().replace(/\.[^.]+$/, '');
+        h2.className = 'line-clamp-2';
+
+        episodeCard.addEventListener("click", () => {
+          openPlayer(episode, episode)
+        });
+
+        episodesFragment.appendChild(clone);
+      });
+
+      episodesGrid.appendChild(episodesFragment);
+    }
+
+    window.addEventListener("popstate", renderFromURL);
+
+    renderFromURL();
+  </script>
+</body>
+
+</html>
