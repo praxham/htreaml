@@ -45,3 +45,8 @@ bash update-media.sh
 - **Folders:** a single video (or a folder with one video) is a movie. A folder with two or more videos is a series.
 - **Posters:** add image links to `poster_image_file_url` in index.html. Online posters need internet.
 - **Formats:** what plays depends on your browser. MP4 (H.264 + AAC) is the safest. AVI won't play, and some MKV files or audio tracks won't either.
+
+## You might also like
+
+- [HTMLLERY](https://github.com/praxham/htmllery) - my not-served Immich alternative, for photos and videos.
+- [HTMUSICL](https://github.com/praxham/htmusicl) - my not-served Navidrome alternative, for music and albums.
